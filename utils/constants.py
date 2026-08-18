@@ -29,8 +29,8 @@ else:
 RECORDS_DIR = os.path.join(APP_DIR, "records")
 # 日志保存目录
 LOGS_DIR = os.path.join(APP_DIR, "logs")
-# 模型下载目录
-MODELS_DIR = os.path.join(APP_DIR, "models")
+# 模型存放目录（ai 文件夹，应用启动时自动扫描识别其中的模型文件）
+MODELS_DIR = os.path.join(APP_DIR, "ai")
 # 推荐模型清单文件（只读资源）
 RECOMMENDED_MODELS_FILE = os.path.join(RESOURCE_DIR, "recommended_models.json")
 # 用户设置文件

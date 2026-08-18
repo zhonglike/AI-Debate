@@ -416,7 +416,7 @@ class ModelLibrarySidebar(QFrame):
         self.refresh()
 
     def refresh(self):
-        """刷新模型列表。"""
+        """刷新模型列表：扫描 ai 文件夹可用模型 + 已加载模型。"""
         # 清空旧卡片（保留末尾 stretch）
         while self._list_layout.count() > 1:
             item = self._list_layout.takeAt(0)
@@ -424,22 +424,48 @@ class ModelLibrarySidebar(QFrame):
             if w:
                 w.deleteLater()
 
-        models = self._manager.get_all_models()
-        for info in models:
-            card = self._make_card(info)
+        # ---- 区域一：ai 文件夹自动识别的可用模型 ----
+        available = self._manager.scan_models_dir()
+        if available:
+            header = QLabel("📁 ai 文件夹（自动识别）")
+            header.setStyleSheet(
+                f"color:{COLOR_TEXT_DIM};font-size:12px;font-weight:bold;"
+                f"padding-top:6px;")
             self._list_layout.insertWidget(
-                self._list_layout.count() - 1, card)
+                self._list_layout.count() - 1, header)
+            for info in available:
+                card = self._make_card(info, available=True)
+                self._list_layout.insertWidget(
+                    self._list_layout.count() - 1, card)
+
+        # ---- 区域二：已加载模型 ----
+        models = self._manager.get_all_models()
+        if models:
+            header = QLabel("⚡ 已加载模型")
+            header.setStyleSheet(
+                f"color:{COLOR_TEXT_DIM};font-size:12px;font-weight:bold;"
+                f"padding-top:6px;")
+            self._list_layout.insertWidget(
+                self._list_layout.count() - 1, header)
+            for info in models:
+                card = self._make_card(info, available=False)
+                self._list_layout.insertWidget(
+                    self._list_layout.count() - 1, card)
 
         # 空状态提示
-        if not models:
-            empty = QLabel("暂无已加载模型\n\n点击下方按钮添加或下载")
+        if not available and not models:
+            empty = QLabel("ai 文件夹中暂无模型\n\n可点击下方「添加模型」\n"
+                           "或「📥 下载推荐模型」")
             empty.setAlignment(Qt.AlignCenter)
             empty.setStyleSheet(f"color:{COLOR_TEXT_DIM};font-size:13px;"
                                 f"padding:20px;")
             self._list_layout.insertWidget(0, empty)
 
-    def _make_card(self, info):
-        """构造单个模型卡片（可拖拽）。"""
+    def _make_card(self, info, available=False):
+        """构造单个模型卡片（可拖拽）。
+        :param info: 模型信息
+        :param available: 是否为 ai 文件夹中未加载的可用模型
+        """
         card = QFrame()
         card.setObjectName("card")
         card.setCursor(Qt.PointingHandCursor)
@@ -453,23 +479,29 @@ class ModelLibrarySidebar(QFrame):
         name = QLabel(info.get("name", "模型"))
         name.setStyleSheet("font-size:13px;font-weight:bold;")
         text_col.addWidget(name)
-        meta = QLabel(f"{info.get('params', '未知')} · "
-                      f"{info.get('status', '就绪')}")
-        meta.setStyleSheet(f"color:{COLOR_TEXT_DIM};font-size:11px;")
+        if available:
+            meta = QLabel(f"{info.get('params', '未知')} · "
+                          f"{info.get('size_mb', 0)} MB · 未加载")
+            meta.setStyleSheet(f"color:{COLOR_TEXT_DIM};font-size:11px;")
+        else:
+            meta = QLabel(f"{info.get('params', '未知')} · "
+                          f"{info.get('status', '就绪')}")
+            meta.setStyleSheet(f"color:{COLOR_TEXT_DIM};font-size:11px;")
         text_col.addWidget(meta)
         lay.addLayout(text_col, 1)
 
-        # 卸载按钮
-        unload_btn = QPushButton("×")
-        unload_btn.setFixedSize(24, 24)
-        unload_btn.setStyleSheet(
-            f"background:transparent;color:{COLOR_TEXT_DIM};"
-            f"border:none;font-size:16px;")
-        unload_btn.clicked.connect(
-            lambda _, p=info["path"]: self.unload_requested.emit(p))
-        lay.addWidget(unload_btn)
+        if not available:
+            # 已加载模型才显示卸载按钮
+            unload_btn = QPushButton("×")
+            unload_btn.setFixedSize(24, 24)
+            unload_btn.setStyleSheet(
+                f"background:transparent;color:{COLOR_TEXT_DIM};"
+                f"border:none;font-size:16px;")
+            unload_btn.clicked.connect(
+                lambda _, p=info["path"]: self.unload_requested.emit(p))
+            lay.addWidget(unload_btn)
 
-        # 点击分配
+        # 点击分配（可用模型点击后自动加载并分配）
         card.mousePressEvent = \
             lambda e, p=info["path"]: self._on_card_click(e, p)
 

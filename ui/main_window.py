@@ -107,6 +107,8 @@ class MainWindow(QMainWindow):
 
         # 侧边栏是否展开
         self._sidebar_visible = False
+        # 待自动加载后分配的席位 (team, slot, path)
+        self._pending_assignment = None
 
         self._build_ui()
         self._connect_signals()
@@ -511,14 +513,19 @@ class MainWindow(QMainWindow):
         self._prompt_assign(team, slot)
 
     def _on_library_model_clicked(self, path):
-        """模型库卡片被点击：提示选择席位。"""
+        """模型库卡片被点击：提示选择席位。
+        已加载模型直接分配；ai 文件夹中未加载的模型自动加载后再分配。
+        """
         if self._in_debate:
             self._toast.show(self, "辩论进行中，无法分配")
             return
         info = self._manager.get_model(path)
         if info is None:
-            self._toast.show(self, "模型未加载")
-            return
+            # 可能是 ai 文件夹中未加载的可用模型
+            available = self._manager.scan_models_dir()
+            if not any(a["path"] == path for a in available):
+                self._toast.show(self, "模型未加载或已卸载")
+                return
         # 弹出选择席位
         menu = QMenu(self)
         for team in (TEAM_PRO, TEAM_CON):
@@ -536,31 +543,62 @@ class MainWindow(QMainWindow):
             self._on_model_assigned(action._team, action._slot, path)
 
     def _prompt_assign(self, team, slot):
-        """弹出模型分配选择。"""
+        """弹出模型分配选择（含已加载与 ai 文件夹自动识别的可用模型）。"""
         models = self._manager.get_all_models()
-        if not models:
+        available = self._manager.scan_models_dir()
+        if not models and not available:
             QMessageBox.information(
                 self, "提示",
                 "尚未加载任何模型。\n点击右上角「📦 模型库」添加或下载模型。")
             return
         menu = QMenu(self)
+        # 已加载模型
         for info in models:
-            act = menu.addAction(f"{info['name']}（{info.get('params','未知')}）")
+            act = menu.addAction(f"✅ {info['name']}（{info.get('params','未知')}）")
             act._path = info["path"]
+        if available:
+            if models:
+                menu.addSeparator()
+            for a in available:
+                act = menu.addAction(
+                    f"📁 {a['name']}（{a.get('params','未知')}·"
+                    f"{a.get('size_mb',0)}MB）")
+                act._path = a["path"]
         action = menu.exec_(self._seats[team][slot].mapToGlobal(
             self._seats[team][slot].rect().center()))
         if action:
             self._on_model_assigned(team, slot, action._path)
 
     def _on_model_assigned(self, team, slot, path):
-        """将模型分配到指定席位。"""
+        """将模型分配到指定席位。
+        若模型未加载（位于 ai 文件夹），则自动加载后再分配。
+        """
         if self._in_debate:
             self._toast.show(self, "辩论进行中，无法修改席位")
             return
         avatar = self._seats[team][slot]
         info = self._manager.get_model(path)
-        if info is None:
+        if info is not None:
+            # 已加载，直接分配
+            self._do_assign(team, slot, path)
+            return
+        # 未加载：检查是否在 ai 文件夹可用模型中，自动加载
+        available = self._manager.scan_models_dir()
+        matched = next((a for a in available if a["path"] == path), None)
+        if matched is None:
             self._toast.show(self, "模型未加载或已卸载")
+            return
+        # 记录待分配席位，后台加载后自动分配
+        self._pending_assignment = (team, slot, path)
+        self._toast.show(self, f"正在加载模型「{matched['name']}」...")
+        self._loading.show_loading(f"正在加载模型 {matched['name']}...")
+        self._manager.load_model(path)
+
+    def _do_assign(self, team, slot, path):
+        """执行席位分配（模型已加载）。"""
+        avatar = self._seats[team][slot]
+        info = self._manager.get_model(path)
+        if info is None:
             return
         # 若席位已有模型，确认替换
         if avatar.has_model():
@@ -638,14 +676,22 @@ class MainWindow(QMainWindow):
         """模型加载成功。"""
         self._loading.hide_loading()
         self._toast.show(self, f"模型「{info['name']}」加载成功")
-        # 若已打开下载中心并完成，刷新侧边栏
         self._sidebar.refresh()
+        # 若存在待自动分配的席位，加载成功后自动分配
+        if self._pending_assignment is not None:
+            team, slot, path = self._pending_assignment
+            self._pending_assignment = None
+            if path == info["path"]:
+                self._do_assign(team, slot, path)
 
     def _on_model_load_failed(self, path, error):
         """模型加载失败。"""
         self._loading.hide_loading()
         logger.error(f"模型加载失败: {path} - {error}")
-        # 判断是否为内存不足
+        # 清空待自动分配席位
+        if self._pending_assignment is not None and \
+                self._pending_assignment[2] == path:
+            self._pending_assignment = None
         msg = f"无法加载该模型：{error}"
         ret = QMessageBox.critical(
             self, "加载失败",

@@ -202,6 +202,49 @@ class ModelManager(QObject):
                 result.append(item)
         return result
 
+    # ------------------------------------------------------------------
+    # ai 文件夹自动识别
+    # ------------------------------------------------------------------
+    def scan_models_dir(self, directory=None):
+        """
+        扫描指定目录（默认 ai 文件夹），自动识别其中的模型文件。
+        返回未加载的可用模型文件信息列表：
+        [{"path","name","params","size_mb","loaded"}]
+        """
+        from utils.constants import MODELS_DIR
+        if directory is None:
+            directory = MODELS_DIR
+        if not os.path.isdir(directory):
+            return []
+        exts = (".gguf", ".onnx", ".bin", ".GGUF", ".ONNX", ".BIN")
+        found = []
+        try:
+            for entry in sorted(os.listdir(directory)):
+                full = os.path.join(directory, entry)
+                if not os.path.isfile(full):
+                    continue
+                if entry.endswith(".part"):
+                    continue
+                if not entry.lower().endswith(exts):
+                    continue
+                # 跳过正在加载或已加载的
+                if self.is_loaded(full) or self.is_loading(full):
+                    continue
+                try:
+                    size_mb = round(os.path.getsize(full) / (1024 * 1024), 1)
+                except OSError:
+                    size_mb = 0
+                found.append({
+                    "path": full,
+                    "name": extract_model_name(full),
+                    "params": estimate_params_from_name(full),
+                    "size_mb": size_mb,
+                    "loaded": False,
+                })
+        except OSError:
+            pass
+        return found
+
     def get_model(self, path):
         """根据路径返回模型元数据（含 Llama 实例）或 None。"""
         with self._lock:
