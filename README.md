@@ -6,17 +6,17 @@
 
 > 所有模型均在本地运行，**不调用任何远程 API**，完全离线可用，可自由开源分享。
 
-<!-- 将下方占位仓库地址替换为你的真实 GitHub 仓库，即可显示徽章 -->
+<!-- 徽章使用真实仓库地址 zhonglike/AI-Debate-Platform -->
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](#)
 [![License](https://img.shields.io/badge/License-MIT-green)](#)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-orange)](https://github.com/yourname/AI-Debate-Platform/releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-orange)](https://github.com/zhonglike/AI-Debate-Platform/releases)
 
 ---
 
 ## 📥 下载发行版
 
-- **Windows 单文件版**：在 [Releases 页面](https://github.com/yourname/AI-Debate-Platform/releases) 下载
+- **Windows 单文件版**：在 [Releases 页面](https://github.com/zhonglike/AI-Debate-Platform/releases) 下载
   `AIDebate-Platform-windows-x64.exe`，双击即可运行，无需安装 Python。
 - 推送到 GitHub 并打 `v1.0.0` 标签后，[GitHub Actions](.github/workflows/build-release.yml)
   会自动在 Windows 上构建并发布 exe。
