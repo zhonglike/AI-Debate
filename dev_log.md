@@ -72,3 +72,26 @@
 - ✅ 分发包：`AI辩论台_Windows.zip`（66.6MB）
 - 📌 说明：由于 llama-cpp-python 体积较大，单文件版启动时会先解压到临时目录（略慢），
      文件夹版启动更快；两者功能完全一致
+
+### ai 文件夹自动识别（新增）
+- ✅ 模型下载目录已改为程序旁的 **`ai` 文件夹**
+- ✅ 应用启动/打开模型库时**自动扫描 `ai` 文件夹**，识别其中的 `.gguf/.onnx/.bin` 模型
+- ✅ 模型库侧边栏新增「ai 文件夹（自动识别）」区域，显示未加载的可用模型
+- ✅ 从 ai 文件夹选取或拖拽未加载模型时，应用**自动加载后**分配席位
+
+### GitHub 发布进度（⚠️ 存在阻塞）
+- ✅ 已创建远程仓库 `zhonglike/AI-Debate-Platform`（默认分支 main）
+- ✅ 本地 git 仓库就绪，6 次提交，工作区干净
+- ✅ 已配置 GitHub Actions 自动构建发行版工作流 + 一键发布脚本 `publish.ps1`
+- ⚠️ **阻塞**：从本开发环境无法上传代码，两个原因叠加：
+  1. **网络**：`github.com:443` 不可达（被墙 IP `20.205.243.166`），`git push` 无法建立连接；
+     但 `api.github.com`、`ssh.github.com` 可达。
+  2. **token 权限**：当前提供的 PAT 对新仓库 **无写入权限**（Git Data API、Contents API 均 403）。
+     该 token 只能读取仓库，无法创建 blob/文件/提交/发布。
+- 📌 解锁方法（任选其一，之后即可一键发布）：
+  - **方法 A**：重新生成一个**有写权限的 token**（经典 PAT 勾选 `repo` 作用域，
+    或 fine-grained PAT 选「All repositories」+「Contents: read and write」），
+    设置 `$env:GITHUB_TOKEN='新token'` 后运行 `python github_push_api.py`
+    （走可达的 api.github.com，绕过 github.com 网络封锁）。
+  - **方法 B**：在能正常访问 github.com 的网络环境里，运行 `git push -u origin main` + `git tag v1.0.0` + `git push origin v1.0.0`。
+- 📌 一旦代码上传成功，GitHub Actions 会自动在 Windows 构建单文件 exe 并发布 Release。
