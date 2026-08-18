@@ -38,3 +38,4 @@ Thumbs.db
 
 # ===== 本地发布工具 =====
 publish.ps1
+github_push_api.py
