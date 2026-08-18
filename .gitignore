@@ -1,0 +1,37 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+dist_onefile/
+*.spec.bak
+
+# ===== 运行时数据（由程序自动创建，不入库）=====
+records/
+logs/
+models/
+settings.json
+autosave_temp.json
+*.part
+
+# ===== 打包产物 =====
+*.zip
+AI辩论台_Windows.zip
+AIDebate.spec.manifest
+AIDebate_onefile.spec.manifest
+
+# ===== 环境 / 编辑器 =====
+.venv/
+venv/
+env/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ===== 临时目录 =====
+.piptmp/

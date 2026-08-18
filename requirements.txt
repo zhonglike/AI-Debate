@@ -1,0 +1,5 @@
+PyQt5>=5.15.0
+llama-cpp-python>=0.2.0
+numpy>=1.21.0
+huggingface_hub>=0.23.0
+requests>=2.31.0
