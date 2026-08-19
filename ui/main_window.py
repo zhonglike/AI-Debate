@@ -105,6 +105,9 @@ class MainWindow(QMainWindow):
         self._last_result = None
         self._last_record = None
 
+        # 毛玻璃效果：支持则启用，否则降级为纯色背景
+        self._glass_enabled = False
+
         # 侧边栏是否展开
         self._sidebar_visible = False
         # 待自动加载后分配的席位 (team, slot, path)
@@ -144,6 +147,7 @@ class MainWindow(QMainWindow):
         bar = QWidget()
         bar.setFixedHeight(TOP_BAR_HEIGHT)
         bar.setStyleSheet(f"background:{COLOR_BG};")
+        self._top_bar = bar
         lay = QHBoxLayout(bar)
         lay.setContentsMargins(24, 12, 24, 12)
         lay.setSpacing(16)
@@ -213,6 +217,7 @@ class MainWindow(QMainWindow):
         table.setStyleSheet(
             f"QFrame#glassTable {{ background:rgba(45,45,68,0.55);"
             f" border:none; border-radius:16px; margin:10px; }}")
+        self._table = table
         lay = QVBoxLayout(table)
         lay.setContentsMargins(20, 16, 20, 16)
         lay.setSpacing(4)
@@ -270,6 +275,7 @@ class MainWindow(QMainWindow):
         """构建底部对话流展示区。"""
         bottom = QWidget()
         bottom.setStyleSheet(f"background:{COLOR_BOTTOM_BG};")
+        self._bottom = bottom
         lay = QVBoxLayout(bottom)
         lay.setContentsMargins(16, 8, 16, 8)
         lay.setSpacing(6)
@@ -980,6 +986,38 @@ class MainWindow(QMainWindow):
     # ==================================================================
     # 窗口事件
     # ==================================================================
+    def showEvent(self, event):
+        """窗口显示时尝试启用毛玻璃背景（支持则启用，否则降级）。"""
+        super().showEvent(event)
+        # 启用 Windows 亚克力毛玻璃；成功后切换为半透明背景样式
+        try:
+            from utils.window_effects import enable_windows_acrylic
+            if enable_windows_acrylic(int(self.winId())):
+                self._glass_enabled = True
+                self.setAttribute(Qt.WA_TranslucentBackground, True)
+                self._apply_glass(True)
+        except Exception:
+            self._glass_enabled = False
+
+    def _apply_glass(self, enabled):
+        """根据毛玻璃是否启用，切换三区域的背景透明度。
+        启用时使用半透明背景让亚克力模糊透出；否则用纯色。
+        """
+        if enabled:
+            # 半透明深色，透出毛玻璃模糊效果
+            self._top_bar.setStyleSheet("background:rgba(30,30,46,150);")
+            self._table.setStyleSheet(
+                "QFrame#glassTable { background:rgba(45,45,68,120);"
+                " border:none; border-radius:16px; margin:10px; }")
+            self._bottom.setStyleSheet("background:rgba(24,24,37,150);")
+        else:
+            # 纯色背景（默认）
+            self._top_bar.setStyleSheet(f"background:{COLOR_BG};")
+            self._table.setStyleSheet(
+                f"QFrame#glassTable {{ background:rgba(45,45,68,0.55);"
+                f" border:none; border-radius:16px; margin:10px; }}")
+            self._bottom.setStyleSheet(f"background:{COLOR_BOTTOM_BG};")
+
     def resizeEvent(self, event):
         """窗口大小变化时调整侧边栏与加载动画位置。"""
         super().resizeEvent(event)
