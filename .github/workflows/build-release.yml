@@ -44,11 +44,15 @@ jobs:
       - name: Build single-file EXE
         run: pyinstaller AIDebate_onefile.spec --noconfirm
 
-      # 将中文 exe 改名为 ASCII 名称，便于下载/解压
+      # 将生成的 exe 复制为 ASCII 名称，便于下载/解压
+      # 用通配符查找 exe，避免硬编码中文文件名（CI 编码问题）
       - name: Rename exe for release
         shell: pwsh
         run: |
-          Copy-Item "dist_onefile\AI辩论台.exe" "dist_onefile\AIDebate-Platform-windows-x64.exe"
+          $exe = Get-ChildItem "dist_onefile\*.exe" | Select-Object -First 1
+          if (-not $exe) { Write-Error "未找到 exe"; exit 1 }
+          Copy-Item $exe.FullName "dist_onefile\AIDebate-Platform-windows-x64.exe"
+          Write-Host "已复制: $($exe.Name)"
 
       - name: Upload artifact (build result)
         uses: actions/upload-artifact@v4
@@ -56,7 +60,6 @@ jobs:
           name: AIDebate-Platform-windows-x64
           path: |
             dist_onefile/AIDebate-Platform-windows-x64.exe
-            dist_onefile/AI辩论台.exe
 
       # 仅在推送 tag 时创建 Release 并附带 exe
       - name: Create GitHub Release
