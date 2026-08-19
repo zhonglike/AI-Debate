@@ -65,7 +65,6 @@ class DownloadWorker(QThread):
             else:
                 url = f"https://huggingface.co/{repo}/resolve/main/{filename}"
 
-            # 使用 requests 下载
             headers = {"User-Agent": "Mozilla/5.0"}
             local_path = os.path.join(self._target_dir, filename)
             temp_path = local_path + ".part"
@@ -76,10 +75,35 @@ class DownloadWorker(QThread):
                 downloaded = os.path.getsize(temp_path)
                 headers["Range"] = f"bytes={downloaded}-"
 
-            # 先获取文件总大小
-            head = requests.head(url, headers=headers, allow_redirects=True,
-                                 timeout=30)
-            total = int(head.headers.get("Content-Length", 0))
+            # 先探测文件是否存在 / 获取总大小（避免"缺少文件"报错模糊）
+            try:
+                head = requests.head(url, headers=headers,
+                                     allow_redirects=True, timeout=30)
+                if head.status_code in (401, 403):
+                    self.failed.emit(
+                        self._name,
+                        "该模型需要登录或授权（gated），无法匿名下载。\n"
+                        "请更换推荐列表中的其他模型。")
+                    return
+                if head.status_code in (404,):
+                    self.failed.emit(
+                        self._name,
+                        f"找不到模型文件：{filename}\n该文件可能已被移除或改名。")
+                    return
+                if head.status_code != 200:
+                    self.failed.emit(
+                        self._name, f"服务器返回异常状态：{head.status_code}")
+                    return
+                total = int(head.headers.get("Content-Length", 0))
+            except requests.exceptions.Timeout:
+                self.failed.emit(self._name, "连接 Hugging Face 超时，请检查网络或改用镜像。")
+                return
+            except Exception as exc:
+                # 网络不可达（HF 被墙等）
+                self.failed.emit(
+                    self._name,
+                    f"无法连接下载服务器：{exc}\n若访问慢/失败，可在设置中开启「HF 镜像」。")
+                return
 
             if downloaded >= total > 0:
                 # 已下载完成，直接改名
@@ -88,7 +112,7 @@ class DownloadWorker(QThread):
                 return
 
             with requests.get(url, headers=headers, stream=True,
-                              timeout=60) as r:
+                              timeout=120) as r:
                 r.raise_for_status()
                 mode = "ab" if downloaded > 0 else "wb"
                 with open(temp_path, mode) as f:
