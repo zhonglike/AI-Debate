@@ -50,7 +50,7 @@ for _d in (RECORDS_DIR, LOGS_DIR, MODELS_DIR):
 # 窗口常量
 # ----------------------------------------------------------------------
 # 应用版本号
-VERSION = "2.7"
+VERSION = "2.7-1"
 # GitHub 仓库地址（用于检查更新）
 GITHUB_REPO = "zhonglike/AI-Debate"
 # 更新检查接口地址（GitHub 最新 Release）

@@ -10,7 +10,7 @@ $APP = Join-Path $PSScriptRoot '.'   # android 目录
 $ROOT = Split-Path $PSScriptRoot -Parent   # 项目根
 $KS = Join-Path $APP 'release.keystore'
 $KS_PASS = 'aidebate123'
-$OUT = Join-Path $ROOT 'AI辩论台_v2.7.apk'
+$OUT = Join-Path $ROOT 'AI辩论台_v2.7-1.apk'
 
 # 同步移动版网页
 Copy-Item (Join-Path $ROOT 'mobile\index.html') (Join-Path $APP 'assets\index.html') -Force
