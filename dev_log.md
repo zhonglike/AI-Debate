@@ -112,4 +112,18 @@
 - ✅ **手机端移动版**（`mobile/index.html`）：单文件、响应式、功能与桌面版一致，
      通过可配置的 OpenAI 兼容云端 API 联网推理；重命名席位即启用发言人；逐条评分判胜负
 - ✅ 一键下载清单已改为 11 个可自由下载模型，下载前校验文件存在并给出清晰错误提示
-- 📌 待办：等用户提供 GitHub key 后推送代码并打 v2.7 标签发布
+- ✅ 检查更新发现新版时改为**直接打开发布页**（去掉确认弹窗）
+- ✅ **安卓 APK** 已生成并上传 v2.7 Release（`AIDebate-Platform-v2.7.apk`）
+- ✅ v2.7 Release 已发布（Windows exe + 安卓 APK）
+
+### 本地交付说明
+| 交付物 | 位置 |
+|--------|------|
+| 安卓 APK | `E:\AIvs\AI辩论台_v2.7.apk`（上传至 GitHub v2.7 Release） |
+| 手机端网页版 | `E:\AIvs\mobile\index.html`（单文件，可直接发朋友/托管） |
+| 桌面 Windows 版 | GitHub v2.7 Release `AIDebate-Platform-windows-x64.exe` |
+| 桌面源码/打包 | 项目根目录，PyInstaller 用 `AIDebate.spec` / `AIDebate_onefile.spec` |
+| 安卓工程源码 | `E:\AIvs\android\`（免 Gradle 手动打包，`aapt2/d8/apksigner`） |
+
+- 安卓 APK 由 `android/` 工程 + `mobile/index.html` 打包，签名密钥为 `android/release.keystore`（已 gitignore，勿外泄）。
+- 重新打 APK 步骤见 `android/README.md`（或重建指令）。

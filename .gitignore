@@ -19,9 +19,15 @@ autosave_temp.json
 
 # ===== 打包产物 =====
 *.zip
+*.apk
 AI辩论台_Windows.zip
 AIDebate.spec.manifest
 AIDebate_onefile.spec.manifest
+
+# ===== 安卓打包 =====
+android/build/
+android/*.keystore
+android/*.jks
 
 # ===== 环境 / 编辑器 =====
 .venv/
@@ -40,3 +46,4 @@ Thumbs.db
 publish.ps1
 github_push_api.py
 check_*.py
+*.idsig

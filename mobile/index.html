@@ -118,6 +118,12 @@
 <div class="modal" id="configModal">
   <div class="box">
     <h3 style="margin-bottom:8px">云端 API 配置</h3>
+    <label>快速选择预设</label>
+    <div class="row" style="gap:6px">
+      <button class="ghost grow" style="padding:8px" onclick="applyPreset('openai')">OpenAI</button>
+      <button class="ghost grow" style="padding:8px" onclick="applyPreset('deepseek')">DeepSeek</button>
+      <button class="ghost grow" style="padding:8px" onclick="applyPreset('custom')">自定义</button>
+    </div>
     <label>接口地址（OpenAI 兼容）</label>
     <input id="apiBase" placeholder="https://api.openai.com/v1">
     <label>API Key</label>
@@ -178,6 +184,17 @@ function openConfig(){ const c=loadConfig();
   $('apiMaxTokens').value=c.maxTokens||512; $('apiTemp').value=c.temp||0.7;
   $('configModal').classList.add('open'); }
 function closeConfig(){$('configModal').classList.remove('open');}
+function applyPreset(p){
+  const presets={
+    openai:{base:'https://api.openai.com/v1', model:'gpt-4o-mini'},
+    deepseek:{base:'https://api.deepseek.com/v1', model:'deepseek-chat'},
+    custom:{base:'', model:''}
+  };
+  const p2=presets[p]||presets.custom;
+  $('apiBase').value=p2.base; $('apiModel').value=p2.model;
+  $('apiKey').value=loadConfig().key||'';
+  toast((p==='deepseek'?'DeepSeek 预设（deepseek-chat）':p==='openai'?'OpenAI 预设':'自定义')+'已填入，请填 API Key');
+}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
 
@@ -290,7 +307,14 @@ function speak(turn){
     })
     .catch(err=>{
       setSeatState(side,m.slot,'idle','出错');
-      addSys('「'+m.name+'」出错：'+(err.message||'')+'，已跳过');
+      const msg=(err.message||'').toString();
+      // 区分网络/CORS 与接口返回错误
+      let hint;
+      if(msg.indexOf('HTTP')>=0){ hint='接口返回错误：'+msg; }
+      else if(msg.indexOf('Failed to fetch')>=0 || msg.indexOf('NetworkError')>=0){
+        hint='网络请求失败：可能是跨域(CORS)被拦或地址/Key错误。';
+      } else { hint='请求失败：'+(msg||'未知错误'); }
+      addSys('「'+m.name+'」'+hint+'（已跳过）');
       nextTurn();
     });
 }

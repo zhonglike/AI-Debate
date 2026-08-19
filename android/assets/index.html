@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F6F1E7">
+<title>AI辩论台 · 移动版</title>
+<style>
+  :root{
+    --bg:#F6F1E7; --panel:#EDE6D8; --panel2:#EFE9DC; --line:#D9CFBC;
+    --text:#3E372F; --dim:#8A7F6F; --primary:#A97458; --primary-h:#BC8769;
+    --pro:#6E9B77; --con:#C67A62; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+  .wrap{max-width:560px;margin:0 auto;padding:12px 14px 80px}
+  h1{font-size:20px;font-weight:700;text-align:center;padding:6px 0 12px}
+  h1 small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  label{display:block;font-size:13px;color:var(--dim);margin:6px 0 3px}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;color:var(--text);outline:none}
+  input:focus,textarea:focus{border-color:var(--primary)}
+  button{border:none;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;background:var(--primary);color:var(--white)}
+  button:active{transform:scale(.97)}
+  button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.5}
+  .row{display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+  .btn-round{width:44px;height:44px;border-radius:50%;font-size:18px;padding:0;background:var(--primary);color:var(--white)}
+  /* 顶部 */
+  .topbar{display:flex;gap:8px;align-items:center}
+  .topbar input{flex:1}
+  /* 会议桌 */
+  .stage{position:relative;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .roundTag{display:inline-block;background:rgba(62,55,47,.08);padding:3px 12px;border-radius:10px;font-size:13px;margin-bottom:8px}
+  .midline{width:2px;background:rgba(169,116,88,.5);position:absolute;left:50%;top:44px;bottom:8px}
+  .teams{display:flex;justify-content:space-between;position:relative}
+  .team{width:46%;display:flex;flex-direction:column;gap:8px}
+  .team h3{font-size:14px;text-align:center;margin-bottom:2px}
+  .team.pro h3{color:var(--pro)} .team.con h3{color:var(--con)}
+  .seat{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px;text-align:center;min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .seat.pro{border-color:var(--pro)} .seat.con{border-color:var(--con)}
+  .seat .av{font-size:24px}
+  .seat .nm{font-size:12px;font-weight:600}
+  .seat .st{font-size:11px;color:var(--dim)}
+  .seat.speaking{box-shadow:0 0 0 3px rgba(169,116,88,.35)}
+  .seat .model-input{font-size:11px;text-align:center;border:none;background:transparent;color:var(--text)}
+  /* 对话 */
+  .dialogue{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;padding:2px}
+  .bubble{max-width:82%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5;color:var(--white)}
+  .bubble .h{font-size:11px;font-weight:700;opacity:.95;margin-bottom:3px}
+  .bubble .ts{font-size:10px;opacity:.7;float:right;margin-left:6px}
+  .bubble.pro{background:var(--pro);align-self:flex-end;border-bottom-right-radius:3px}
+  .bubble.con{background:var(--con);align-self:flex-start;border-bottom-left-radius:3px}
+  .bubble.sys{background:#B8B0A0;align-self:center;text-align:center}
+  /* 评分 */
+  .score-item{background:var(--panel2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  .score-item .si-h{display:flex;justify-content:space-between;font-size:12px}
+  .score-item input[type=range]{width:100%;margin-top:6px}
+  /* 结果 */
+  .result-banner{text-align:center;font-size:20px;font-weight:700;padding:14px}
+  .tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--panel2);border-top:1px solid var(--line);display:flex;padding:8px;gap:8px;max-width:560px;margin:0 auto}
+  .tabbar button{flex:1;font-size:13px;padding:9px 6px}
+  .hidden{display:none}
+  .modal{position:fixed;inset:0;background:rgba(62,55,47,.4);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal.open{display:flex}
+  .modal .box{background:var(--bg);width:90%;max-width:420px;border-radius:14px;padding:16px}
+  .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:99;opacity:0;transition:opacity .3s}
+  .toast.show{opacity:1}
+  .stat{font-size:12px;color:var(--dim);display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部：话题 + 开始 -->
+  <h1>AI辩论台 <small>移动版 · v2.7 · 云端联网</small></h1>
+  <div class="card">
+    <div class="topbar">
+      <input id="topic" placeholder="请输入今日辩论话题...">
+      <button id="startBtn" class="btn-round" title="开始/结束">▶</button>
+    </div>
+    <div class="stat" style="margin-top:8px"><span id="roundText">第 0 轮</span><span id="tokenText">Token: 0</span></div>
+  </div>
+
+  <!-- 会议桌 -->
+  <div class="card stage">
+    <span class="roundTag" id="roundTag">准备中...</span>
+    <div class="teams">
+      <div class="midline"></div>
+      <div class="team con" id="conTeam"><h3>反方</h3></div>
+      <div class="team pro" id="proTeam"><h3>正方</h3></div>
+    </div>
+    <p style="font-size:12px;color:var(--dim);text-align:center;margin-top:10px">轻触席位重命名发言人 · 每方至少1个</p>
+  </div>
+
+  <!-- 对话流 -->
+  <div class="card">
+    <div class="dialogue" id="dialogue"></div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="card hidden" id="resultCard">
+    <div class="result-banner" id="resultBanner"></div>
+  </div>
+
+</div>
+
+<!-- 底部栏 -->
+<div class="tabbar">
+  <button id="btnConfig">⚙️ 配置API</button>
+  <button id="btnReset">🔄 新辩论</button>
+  <button id="btnScore">🏆 评判</button>
+</div>
+
+<!-- 配置弹窗 -->
+<div class="modal" id="configModal">
+  <div class="box">
+    <h3 style="margin-bottom:8px">云端 API 配置</h3>
+    <label>快速选择预设</label>
+    <div class="row" style="gap:6px">
+      <button class="ghost grow" style="padding:8px" onclick="applyPreset('openai')">OpenAI</button>
+      <button class="ghost grow" style="padding:8px" onclick="applyPreset('deepseek')">DeepSeek</button>
+      <button class="ghost grow" style="padding:8px" onclick="applyPreset('custom')">自定义</button>
+    </div>
+    <label>接口地址（OpenAI 兼容）</label>
+    <input id="apiBase" placeholder="https://api.openai.com/v1">
+    <label>API Key</label>
+    <input id="apiKey" type="password" placeholder="sk-...">
+    <label>模型名称</label>
+    <input id="apiModel" placeholder="gpt-4o-mini / deepseek-chat 等">
+    <label>每次发言最大 token</label>
+    <input id="apiMaxTokens" type="number" value="512" min="64" max="2048">
+    <label>温度 temperature</label>
+    <input id="apiTemp" type="number" value="0.7" step="0.1" min="0.1" max="2.0">
+    <div class="row" style="margin-top:12px">
+      <button class="ghost grow" onclick="closeConfig()">取消</button>
+      <button class="grow" onclick="saveConfig()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 评判弹窗 -->
+<div class="modal" id="scoreModal">
+  <div class="box">
+    <h3 style="margin-bottom:8px">评判胜负</h3>
+    <div id="scoreList"></div>
+    <div class="stat" style="margin:6px 0"><span id="proAvg">正方: 0</span><span id="conAvg">反方: 0</span></div>
+    <button style="width:100%" onclick="announceWinner()">🏆 宣布获胜方</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+ * AI辩论台 移动版 核心逻辑
+ * 使用 OpenAI 兼容的云端 Chat Completions API
+ * ========================================================= */
+const CONFIG_KEY = 'aidb_config';
+const state = {
+  topic:'', inDebate:false, paused:false, round:0, maxRounds:10,
+  teams:{pro:[], con:[]}, dialogues:[], totalTokens:0,
+  // 每个席位: {name, model(可选覆盖)}
+  turnIndex:0, currentPlan:[],
+};
+const SIDE = {pro:'正方', con:'反方'};
+
+function $(id){return document.getElementById(id);}
+function loadConfig(){
+  try{return JSON.parse(localStorage.getItem(CONFIG_KEY))||{};}catch(e){return{};}
+}
+function saveConfig(){
+  const c={base:$('apiBase').value.trim(), key:$('apiKey').value.trim(),
+    model:$('apiModel').value.trim(), maxTokens:parseInt($('apiMaxTokens').value)||512,
+    temp:parseFloat($('apiTemp').value)||0.7};
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(c));
+  closeConfig(); toast('配置已保存');
+}
+function openConfig(){ const c=loadConfig();
+  $('apiBase').value=c.base||'https://api.openai.com/v1';
+  $('apiKey').value=c.key||''; $('apiModel').value=c.model||'';
+  $('apiMaxTokens').value=c.maxTokens||512; $('apiTemp').value=c.temp||0.7;
+  $('configModal').classList.add('open'); }
+function closeConfig(){$('configModal').classList.remove('open');}
+function applyPreset(p){
+  const presets={
+    openai:{base:'https://api.openai.com/v1', model:'gpt-4o-mini'},
+    deepseek:{base:'https://api.deepseek.com/v1', model:'deepseek-chat'},
+    custom:{base:'', model:''}
+  };
+  const p2=presets[p]||presets.custom;
+  $('apiBase').value=p2.base; $('apiModel').value=p2.model;
+  $('apiKey').value=loadConfig().key||'';
+  toast((p==='deepseek'?'DeepSeek 预设（deepseek-chat）':p==='openai'?'OpenAI 预设':'自定义')+'已填入，请填 API Key');
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---- 席位初始化：每方3个空位 ---- */
+function initSeats(){
+  ['pro','con'].forEach(side=>{
+    const box=$(side+'Team');
+    box.querySelectorAll('.seat').forEach(e=>e.remove());
+    for(let i=1;i<=3;i++){
+      const seat=document.createElement('div');
+      seat.className='seat '+side;
+      seat.id=side+'Seat'+i;
+      seat.innerHTML='<div class="av">🤖</div>'+
+        '<input class="model-input" value="'+(side==='pro'?'正方':'反方')+i+'号">'+
+        '<div class="st">未配置</div>';
+      box.appendChild(seat);
+    }
+    box.appendChild(document.createElement('br'));
+  });
+}
+function seatEl(side,i){return $(side+'Seat'+i);}
+function getSeatName(side,i){return seatEl(side,i).querySelector('.model-input').value||(SIDE[side]+i+'号');}
+function setSeatState(side,i,state,label){
+  const s=seatEl(side,i); s.classList.toggle('speaking', state==='speaking');
+  s.querySelector('.st').textContent=label||'就绪';
+}
+function teamReady(side){
+  // 已重命名（非默认"正方X号/反方X号"且非空）的席位视为已配置
+  return ['1','2','3'].filter(i=>{
+    const v=seatEl(side,i).querySelector('.model-input').value.trim();
+    return v && v!==(side==='pro'?'正方':'反方')+'1号'
+      && v!==(side==='pro'?'正方':'反方')+'2号'
+      && v!==(side==='pro'?'正方':'反方')+'3号';
+  });
+}
+function activeMembers(side){
+  return ['1','2','3'].map(i=>({slot:parseInt(i),name:getSeatName(side,i)}))
+    .filter(m=>{const v=m.name;return v&&!v.match(/^[正反]方[123]号$/);});
+}
+function updateStartBtn(){
+  const c=loadConfig();
+  const ok = $('topic').value.trim() && activeMembers('pro').length>=1 && activeMembers('con').length>=1 && c.key;
+  $('startBtn').disabled=!ok;
+}
+
+/* ---- 开始 / 结束 / 新辩论 ---- */
+function startDebate(){
+  state.topic=$('topic').value.trim();
+  state.teams={pro:activeMembers('pro'), con:activeMembers('con')};
+  state.dialogues=[]; state.round=0; state.totalTokens=0; state.inDebate=true;
+  $('roundText').textContent='第 0 轮'; $('tokenText').textContent='Token: 0';
+  $('dialogue').innerHTML='';
+  $('resultCard').classList.add('hidden');
+  $('startBtn').textContent='■';
+  $('startBtn').style.background='#C67A62';
+  beginRound();
+}
+function endDebate(){ state.inDebate=false; $('startBtn').textContent='▶'; $('startBtn').style.background=''; }
+function newDebate(){
+  if(state.inDebate) endDebate();
+  state.dialogues=[]; state.round=0; state.totalTokens=0;
+  $('dialogue').innerHTML=''; $('topic').value='';
+  $('roundText').textContent='第 0 轮'; $('tokenText').textContent='Token: 0';
+  $('resultCard').classList.add('hidden');
+  initSeats(); updateStartBtn(); toast('已开始新辩论');
+}
+function buildPlan(){
+  const p=activeMembers('pro'), c=activeMembers('con');
+  if(!p.length||!c.length) return [];
+  const pairs=Math.max(p.length,c.length), plan=[];
+  for(let i=0;i<pairs;i++){
+    if(p.length) plan.push({side:'pro',m:p[i%p.length]});
+    if(c.length) plan.push({side:'con',m:c[i%c.length]});
+  }
+  return plan;
+}
+function beginRound(){
+  if(state.round>=state.maxRounds){ finish(); return; }
+  state.round++; state.turnIndex=0;
+  state.currentPlan=buildPlan();
+  $('roundTag').textContent='第 '+state.round+' 轮';
+  $('roundText').textContent='第 '+state.round+' 轮';
+  nextTurn();
+}
+function nextTurn(){
+  if(!state.inDebate) return;
+  if(state.turnIndex>=state.currentPlan.length){ beginRound(); return; }
+  const turn=state.currentPlan[state.turnIndex];
+  speak(turn);
+}
+function speak(turn){
+  const side=turn.side, m=turn.m;
+  setSeatState(side,m.slot,'speaking','思考中...');
+  const prompt=buildPrompt(side, m.name);
+  const c=loadConfig();
+  const body={
+    model:m.model||c.model, max_tokens:c.maxTokens||512,
+    temperature:c.temp||0.7,
+    messages:[{role:'user',content:prompt}]
+  };
+  const url=(c.base||'https://api.openai.com/v1').replace(/\/$/,'')+'/chat/completions';
+  fetch(url,{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},
+    body:JSON.stringify(body)})
+    .then(async r=>{ if(!r.ok){throw new Error('HTTP '+r.status+' '+await r.text());} return r.json(); })
+    .then(data=>{
+      const content=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'';
+      const tokens=(data.usage&&data.usage.total_tokens)||0;
+      onSpeech(side, m, content.trim(), tokens);
+    })
+    .catch(err=>{
+      setSeatState(side,m.slot,'idle','出错');
+      const msg=(err.message||'').toString();
+      // 区分网络/CORS 与接口返回错误
+      let hint;
+      if(msg.indexOf('HTTP')>=0){ hint='接口返回错误：'+msg; }
+      else if(msg.indexOf('Failed to fetch')>=0 || msg.indexOf('NetworkError')>=0){
+        hint='网络请求失败：可能是跨域(CORS)被拦或地址/Key错误。';
+      } else { hint='请求失败：'+(msg||'未知错误'); }
+      addSys('「'+m.name+'」'+hint+'（已跳过）');
+      nextTurn();
+    });
+}
+function buildPrompt(side, myName){
+  const teammates=activeMembers(side).filter(x=>x.name!==myName).map(x=>x.name);
+  const opp=activeMembers(side==='pro'?'con':'pro').map(x=>x.name);
+  const history=state.dialogues.map(d=>d.modelName+' ('+SIDE[d.side]+'): '+d.content).join('\n')||'（暂无历史对话）';
+  return '你是一位专业的辩论选手。你所在的阵营是'+SIDE[side]+'。\n'+
+    '你的队友有：'+(teammates.join('、')||'无')+'\n'+
+    '你的对手有：'+(opp.join('、')||'无')+'\n'+
+    '当前辩论话题：'+state.topic+'\n'+
+    '辩论规则：\n1.必须围绕话题展开论述，不得偏离主题\n'+
+    '2.可以反驳对方观点，也可支持补充队友观点\n'+
+    '3.每次发言控制在200字以内\n4.保持礼貌理性，禁止人身攻击\n5.用中文发言\n\n'+
+    '[历史对话]\n'+history+'\n\n'+
+    '[当前轮到]\n请'+myName+'（'+SIDE[side]+'）发言：';
+}
+function onSpeech(side, m, content, tokens){
+  state.totalTokens+=tokens;
+  $('tokenText').textContent='Token: '+state.totalTokens;
+  const d={side,slot:m.slot,modelName:m.name,round:state.round,content,timestamp:new Date().toTimeString().slice(0,8),score:5};
+  state.dialogues.push(d);
+  addBubble(d);
+  setSeatState(side,m.slot,'idle','已发言');
+  state.turnIndex++;
+  setTimeout(nextTurn, 250);
+}
+function addBubble(d){
+  const b=document.createElement('div');
+  b.className='bubble '+d.side;
+  b.innerHTML='<span class="h">'+esc(d.modelName)+'</span><span class="ts">'+d.timestamp+'</span><div>'+esc(d.content)+'</div>';
+  $('dialogue').appendChild(b); $('dialogue').scrollTop=$('dialogue').scrollHeight;
+}
+function addSys(msg){
+  const b=document.createElement('div'); b.className='bubble sys'; b.textContent=msg;
+  $('dialogue').appendChild(b); $('dialogue').scrollTop=$('dialogue').scrollHeight;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ---- 评判 ---- */
+function openScore(){
+  if(!state.dialogues.length){toast('尚无发言可评判');return;}
+  const list=$('scoreList'); list.innerHTML='';
+  state.dialogues.forEach((d,i)=>{
+    const item=document.createElement('div'); item.className='score-item';
+    item.innerHTML='<div class="si-h"><span>'+esc(d.modelName)+' · 第'+d.round+'轮</span><span id="sv'+i+'">5</span></div>'+
+      '<div style="font-size:12px;color:var(--dim)">'+esc(d.content.slice(0,60))+'...</div>'+
+      '<input type="range" min="1" max="10" value="5" oninput="document.getElementById(\'sv'+i+'\').textContent=this.value;state.dialogues['+i+'].score=+this.value">';
+    list.appendChild(item);
+  });
+  updateAvg();
+  $('scoreModal').classList.add('open');
+}
+function closeScore(){$('scoreModal').classList.remove('open');}
+function avgOf(side){const ds=state.dialogues.filter(d=>d.side===side);return ds.length?Math.round(ds.reduce((a,b)=>a+b.score,0)/ds.length*10)/10:0;}
+function updateAvg(){$('proAvg').textContent='正方: '+avgOf('pro');$('conAvg').textContent='反方: '+avgOf('con');}
+function announceWinner(){
+  const p=avgOf('pro'), c=avgOf('con');
+  const w=p>c?'正方获胜':(c>p?'反方获胜':'平局');
+  $('resultBanner').innerHTML='🏆 '+w+'<br><span style="font-size:14px;color:var(--dim)">正方 '+p+' : '+c+' 反方</span>';
+  $('resultCard').classList.remove('hidden');
+  closeScore(); endDebate();
+}
+function finish(){ if(state.inDebate){endDebate();toast('辩论结束');} }
+
+/* ---- 事件绑定 ---- */
+$('startBtn').addEventListener('click',()=>{
+  if(state.inDebate){endDebate();toast('辩论已结束');return;}
+  if(!loadConfig().key){openConfig();toast('请先配置 API');return;}
+  startDebate();
+});
+$('btnConfig').addEventListener('click',openConfig);
+$('btnReset').addEventListener('click',newDebate);
+$('btnScore').addEventListener('click',openScore);
+$('topic').addEventListener('input',updateStartBtn);
+document.querySelectorAll('.seat').forEach(()=>{}); // 席位在 initSeats 动态生成
+document.addEventListener('click',(e)=>{
+  if(e.target.classList&&e.target.classList.contains('model-input')){
+    e.target.select();
+  }
+});
+
+initSeats();
+updateStartBtn();
+</script>
+</body>
+</html>
