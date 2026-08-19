@@ -95,3 +95,11 @@
     （走可达的 api.github.com，绕过 github.com 网络封锁）。
   - **方法 B**：在能正常访问 github.com 的网络环境里，运行 `git push -u origin main` + `git tag v1.0.0` + `git push origin v1.0.0`。
 - 📌 一旦代码上传成功，GitHub Actions 会自动在 Windows 构建单文件 exe 并发布 Release。
+
+### GitHub 发布进度（更新）
+- ✅ **网络已解决**：发现本机系统代理 `127.0.0.1:10090`，`git config --global http.proxy` 后 git 可连 github.com。
+- ✅ **代码已成功推送**：`master -> main`，仓库含全部源码。
+- ✅ 新的有写权限 token（`ghp_` 经典 PAT，`repo` 作用域）已用于推送。
+- ✅ `v1.0.0` 标签已推送，**GitHub Actions 自动构建发行版**（首次因中文文件名编码问题失败，已修复为通配符查找 exe）。
+- ⚠️ **协作者**：`Easontunjia` 在 GitHub 上不存在（搜索 0 结果），暂无法添加为协作者，需确认正确用户名。
+- ✅ **毛玻璃背景**已实现：Windows 11 原生亚克力，不支持时降级为纯色。
