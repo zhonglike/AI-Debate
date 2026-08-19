@@ -42,7 +42,7 @@
 ## 🖥️ 环境要求
 
 - Python 3.10+
-- Windows 10/11、macOS 12+、Ubuntu 20.04+（需安装对应平台的 llama-cpp-python 预编译包）
+- Windows 10/11（需安装对应平台的 llama-cpp-python 预编译包）
 
 ## 📦 安装依赖
 
