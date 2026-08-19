@@ -9,7 +9,7 @@
 <!-- 徽章使用真实仓库地址 zhonglike/AI-Debate -->
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](#)
 [![License](https://img.shields.io/badge/License-MIT-green)](#)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)
+[![Platform](https://img.shields.io/badge/Platform-Windows-blue)](#)
 [![Release](https://img.shields.io/badge/Release-v1.0.1-orange)](https://github.com/zhonglike/AI-Debate/releases)
 
 ---
