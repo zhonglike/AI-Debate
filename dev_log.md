@@ -127,3 +127,9 @@
 
 - 安卓 APK 由 `android/` 工程 + `mobile/index.html` 打包，签名密钥为 `android/release.keystore`（已 gitignore，勿外泄）。
 - 重新打 APK 步骤见 `android/README.md`（或重建指令）。
+
+### v2.7-1 版本
+- 版本号更新为 2.7-1（桌面 VERSION、移动版、安卓 versionName=2.7-1 / versionCode=271）
+- 2.7-1 APK 已重建（带图标 + DeepSeek 预设）：\E:\AIvs\AI辩论台_v2.7-1.apk\
+- 已创建 v2.7-1 标签并触发 Actions 构建 Windows exe（保留原 v2.7 不动）
+
