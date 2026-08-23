@@ -1020,22 +1020,15 @@ class MainWindow(QMainWindow):
         """收到更新检查结果。"""
         if not need:
             return
-        # 有新版，提示用户更新
-        ret = QMessageBox.question(
-            self, "发现新版本",
-            f"检测到新版本 v{latest}（当前 v{VERSION}）。\n\n"
-            f"更新内容：\n{(body[:300] if body else '（无说明）')}\n\n"
-            f"是否前往下载更新？",
-            QMessageBox.Yes | QMessageBox.No)
-        if ret == QMessageBox.Yes:
-            self._open_update_url(url)
+        # 发现新版本，直接打开 GitHub 发布页（不弹确认框，直接更新引导）
+        self._open_update_url(url)
 
     def _on_update_check_failed(self, msg):
         """更新检查失败（离线等），静默处理。"""
         logger.info(f"检查更新失败: {msg}")
 
     def _open_update_url(self, url):
-        """打开更新下载地址。"""
+        """打开更新下载地址（发现新版时直接跳转 GitHub 发布页）。"""
         try:
             from PyQt5.QtGui import QDesktopServices
             from PyQt5.QtCore import QUrl
