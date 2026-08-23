@@ -95,7 +95,7 @@ class SettingsDialog(QDialog):
             border: none; border-radius: 8px; padding: 8px 16px;
             font-size: 14px;
         }}
-        QPushButton:hover {{ background: #8B5CF6; }}
+        QPushButton:hover {{ background: #BC8769; }}
         QPushButton#secondary {{
             background: {COLOR_INPUT_BG}; border: 1px solid {COLOR_DIVIDER};
         }}
@@ -294,6 +294,6 @@ class SettingsDialog(QDialog):
             from utils.constants import LOW_MEMORY_THRESHOLD_MB
             if mem is not None and mem < LOW_MEMORY_THRESHOLD_MB:
                 self._mem_label.setStyleSheet(
-                    f"color:#EF4444;font-size:14px;")
+                    f"color:#C67A62;font-size:14px;")
         except Exception:
             pass

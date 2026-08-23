@@ -49,36 +49,47 @@ for _d in (RECORDS_DIR, LOGS_DIR, MODELS_DIR):
 # ----------------------------------------------------------------------
 # 窗口常量
 # ----------------------------------------------------------------------
+# 应用版本号
+VERSION = "2.7"
+# GitHub 仓库地址（用于检查更新）
+GITHUB_REPO = "zhonglike/AI-Debate"
+# 更新检查接口地址（GitHub 最新 Release）
+GITHUB_LATEST_API = "https://api.github.com/repos/zhonglike/AI-Debate/releases/latest"
+
 WINDOW_WIDTH = 1400
 WINDOW_HEIGHT = 900
 MIN_WIDTH = 1100
 MIN_HEIGHT = 700
-WINDOW_TITLE = "AI辩论台 v1.0"
+WINDOW_TITLE = f"AI辩论台 v{VERSION}"
 
 # 顶部控制栏高度
 TOP_BAR_HEIGHT = 80
 
 # ----------------------------------------------------------------------
-# 配色方案（严格遵循提示词第一部分视觉规范）
+# 配色方案（米黄色暖色系，降低「AI 科技感」，更亲和）
 # ----------------------------------------------------------------------
-# 背景色（深空蓝黑）
-COLOR_BG = "#1E1E2E"
-# 主色调（紫罗兰）
-COLOR_PRIMARY = "#7C3AED"
-# 辅色调（翡翠绿，代表正方）
-COLOR_PRO = "#10B981"
-# 辅色调（珊瑚红，代表反方）
-COLOR_CON = "#EF4444"
-# 输入框背景
-COLOR_INPUT_BG = "#2D2D44"
-# 底部区域背景
-COLOR_BOTTOM_BG = "#181825"
-# 分割线颜色
-COLOR_DIVIDER = "#2D2D44"
-# 文字颜色
-COLOR_TEXT = "#FFFFFF"
-# 灰色占位文字
-COLOR_TEXT_DIM = "#9CA3AF"
+# 主背景色（暖米色）
+COLOR_BG = "#F6F1E7"
+# 主色调（暖陶土棕）
+COLOR_PRIMARY = "#A97458"
+# 正方（柔和的暖绿）
+COLOR_PRO = "#6E9B77"
+# 反方（暖陶土红）
+COLOR_CON = "#C67A62"
+# 输入框背景（浅暖米）
+COLOR_INPUT_BG = "#EDE6D8"
+# 底部区域背景（略深暖米）
+COLOR_BOTTOM_BG = "#EFE9DC"
+# 分割线颜色（暖灰棕）
+COLOR_DIVIDER = "#D9CFBC"
+# 文字颜色（浅色背景下用深暖棕，保证可读）
+COLOR_TEXT = "#3E372F"
+# 次要/占位文字（中暖棕灰）
+COLOR_TEXT_DIM = "#8A7F6F"
+# 彩色按钮上的文字（保持白色）
+COLOR_BUTTON_TEXT = "#FFFFFF"
+# 头像占位背景
+COLOR_AVATAR_BG = "#DDD4C3"
 
 # 头像光晕透明度
 GLOW_IDLE_OPACITY = 0.3

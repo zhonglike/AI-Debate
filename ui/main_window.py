@@ -24,7 +24,7 @@ from utils.constants import (
     COLOR_BG, COLOR_PRIMARY, COLOR_PRO, COLOR_CON, COLOR_INPUT_BG,
     COLOR_BOTTOM_BG, COLOR_DIVIDER, COLOR_TEXT, COLOR_TEXT_DIM,
     TOP_BAR_HEIGHT, MAX_BUBBLES, DEFAULT_MAX_ROUNDS, TEAM_PRO, TEAM_CON,
-    SPEECH_TIMEOUT, SETTINGS_FILE,
+    SPEECH_TIMEOUT, SETTINGS_FILE, VERSION, GITHUB_REPO,
 )
 from utils.logger import logger
 from utils import file_utils
@@ -37,6 +37,7 @@ from ui.widgets.toast import ToastManager
 from ui.model_library import ModelLibrarySidebar, DownloadCenterDialog
 from ui.settings_dialog import SettingsDialog
 from ui.judge_dialog import JudgeDialog
+from utils.updater import UpdateCheckWorker
 
 
 class LoadingOverlay(QLabel):
@@ -52,7 +53,7 @@ class LoadingOverlay(QLabel):
         self.setFixedSize(200, 40)
         self.setStyleSheet(
             f"color:{COLOR_TEXT};font-size:13px;"
-            f"background:rgba(30,30,46,0.9);border-radius:8px;"
+            f"background:rgba(246,241,231,0.92);border-radius:8px;"
             f"padding:8px 12px;")
         self.hide()
         self._timer = QTimer(self)
@@ -172,8 +173,8 @@ class MainWindow(QMainWindow):
         self._start_btn.setStyleSheet(
             f"QPushButton {{ background:{COLOR_PRIMARY}; color:white;"
             f" border:none; border-radius:25px; font-size:20px; }}"
-            f"QPushButton:hover {{ background:#8B5CF6; }}"
-            f"QPushButton:disabled {{ background:#3A3A55; color:{COLOR_TEXT_DIM}; }}")
+            f"QPushButton:hover {{ background:#BC8769; }}"
+            f"QPushButton:disabled {{ background:#D9CFBC; color:{COLOR_TEXT_DIM}; }}")
         self._start_btn.clicked.connect(self._toggle_start)
         lay.addWidget(self._start_btn)
 
@@ -185,7 +186,7 @@ class MainWindow(QMainWindow):
         settings_btn.setStyleSheet(
             f"QPushButton {{ background:{COLOR_INPUT_BG}; color:{COLOR_TEXT};"
             f" border:none; border-radius:20px; font-size:18px; }}"
-            f"QPushButton:hover {{ background:#3A3A55; }}")
+            f"QPushButton:hover {{ background:#D9CFBC; }}")
         settings_btn.clicked.connect(self._open_settings)
         lay.addWidget(settings_btn)
 
@@ -197,14 +198,14 @@ class MainWindow(QMainWindow):
         lib_btn.setStyleSheet(
             f"QPushButton {{ background:{COLOR_INPUT_BG}; color:{COLOR_TEXT};"
             f" border:none; border-radius:20px; font-size:18px; }}"
-            f"QPushButton:hover {{ background:#3A3A55; }}")
+            f"QPushButton:hover {{ background:#D9CFBC; }}")
         lib_btn.clicked.connect(self._toggle_sidebar)
         lay.addWidget(lib_btn)
 
         # 轮次显示（辩论中显示）
         self._round_label = QLabel("")
         self._round_label.setStyleSheet(
-            f"color:{COLOR_TEXT};background:rgba(255,255,255,0.12);"
+            f"color:{COLOR_TEXT};background:rgba(62,55,47,0.08);"
             f"border-radius:10px;padding:4px 14px;font-size:14px;")
         lay.addWidget(self._round_label)
 
@@ -215,7 +216,7 @@ class MainWindow(QMainWindow):
         table = QFrame()
         table.setObjectName("glassTable")
         table.setStyleSheet(
-            f"QFrame#glassTable {{ background:rgba(45,45,68,0.55);"
+            f"QFrame#glassTable {{ background:rgba(255,255,255,0.55);"
             f" border:none; border-radius:16px; margin:10px; }}")
         self._table = table
         lay = QVBoxLayout(table)
@@ -226,7 +227,7 @@ class MainWindow(QMainWindow):
         self._round_center_label = QLabel("")
         self._round_center_label.setAlignment(Qt.AlignCenter)
         self._round_center_label.setStyleSheet(
-            f"color:{COLOR_TEXT};background:rgba(255,255,255,0.12);"
+            f"color:{COLOR_TEXT};background:rgba(62,55,47,0.08);"
             f"border-radius:10px;padding:4px 18px;font-size:15px;")
         lay.addWidget(self._round_center_label, alignment=Qt.AlignHCenter)
 
@@ -254,7 +255,7 @@ class MainWindow(QMainWindow):
         self._divider = QFrame()
         self._divider.setFixedWidth(2)
         self._divider.setStyleSheet(
-            f"background:rgba(124,58,237,0.5);border:none;")
+            f"background:rgba(169,116,88,0.5);border:none;")
         grid_layout.addWidget(self._divider, 0, 1, 3, 1, Qt.AlignCenter)
 
         for slot in (1, 2, 3):
@@ -305,7 +306,7 @@ class MainWindow(QMainWindow):
             f"QScrollArea {{ background:transparent; border:none; }}"
             f"QScrollBar:vertical {{ background:{COLOR_BOTTOM_BG}; width:10px;"
             f" border:none; }}"
-            f"QScrollBar::handle:vertical {{ background:#3A3A55;"
+            f"QScrollBar::handle:vertical {{ background:#C9BFA9;"
             f" border-radius:5px; }}")
         self._dialogue_container = QWidget()
         self._dialogue_container.setStyleSheet("background:transparent;")
@@ -435,9 +436,9 @@ class MainWindow(QMainWindow):
         self._start_btn.setText("■")
         self._start_btn.setToolTip("结束辩论")
         self._start_btn.setStyleSheet(
-            f"QPushButton {{ background:#EF4444; color:white;"
+            f"QPushButton {{ background:#C67A62; color:white;"
             f" border:none; border-radius:25px; font-size:20px; }}"
-            f"QPushButton:hover {{ background:#F87171; }}")
+            f"QPushButton:hover {{ background:#D48B72; }}")
         self._topic_edit.setEnabled(False)
 
         self._engine.start(topic, pro_team, con_team, max_rounds)
@@ -502,8 +503,8 @@ class MainWindow(QMainWindow):
         self._start_btn.setStyleSheet(
             f"QPushButton {{ background:{COLOR_PRIMARY}; color:white;"
             f" border:none; border-radius:25px; font-size:20px; }}"
-            f"QPushButton:hover {{ background:#8B5CF6; }}"
-            f"QPushButton:disabled {{ background:#3A3A55; "
+            f"QPushButton:hover {{ background:#BC8769; }}"
+            f"QPushButton:disabled {{ background:#D9CFBC; "
             f"color:{COLOR_TEXT_DIM}; }}")
         self._topic_edit.setEnabled(True)
         self._update_start_button()
@@ -852,7 +853,7 @@ class MainWindow(QMainWindow):
                 f"QPushButton {{ background:{COLOR_PRIMARY}; color:white;"
                 f" border:none; border-radius:8px; padding:8px 16px;"
                 f" font-size:14px; }}"
-                f"QPushButton:hover {{ background:#8B5CF6; }}")
+                f"QPushButton:hover {{ background:#BC8769; }}")
         save_btn.clicked.connect(self._save_record)
         export_btn.clicked.connect(self._export_text)
         new_btn.clicked.connect(self._new_debate)
@@ -998,23 +999,70 @@ class MainWindow(QMainWindow):
                 self._apply_glass(True)
         except Exception:
             self._glass_enabled = False
+        # 启动后延迟检查更新（避免阻塞界面显示）
+        QTimer.singleShot(1500, self._start_update_check)
+
+    # ------------------------------------------------------------------
+    # 检查更新
+    # ------------------------------------------------------------------
+    def _start_update_check(self):
+        """后台检查 GitHub 是否有新版本。"""
+        if getattr(self, "_update_checked", False):
+            return
+        self._update_checked = True
+        worker = UpdateCheckWorker(self)
+        worker.checked.connect(self._on_update_checked)
+        worker.failed.connect(self._on_update_check_failed)
+        self._update_worker = worker
+        worker.start()
+
+    def _on_update_checked(self, latest, need, body, url):
+        """收到更新检查结果。"""
+        if not need:
+            return
+        # 有新版，提示用户更新
+        ret = QMessageBox.question(
+            self, "发现新版本",
+            f"检测到新版本 v{latest}（当前 v{VERSION}）。\n\n"
+            f"更新内容：\n{(body[:300] if body else '（无说明）')}\n\n"
+            f"是否前往下载更新？",
+            QMessageBox.Yes | QMessageBox.No)
+        if ret == QMessageBox.Yes:
+            self._open_update_url(url)
+
+    def _on_update_check_failed(self, msg):
+        """更新检查失败（离线等），静默处理。"""
+        logger.info(f"检查更新失败: {msg}")
+
+    def _open_update_url(self, url):
+        """打开更新下载地址。"""
+        try:
+            from PyQt5.QtGui import QDesktopServices
+            from PyQt5.QtCore import QUrl
+            if url:
+                QDesktopServices.openUrl(QUrl(url))
+            else:
+                QDesktopServices.openUrl(QUrl(f"https://github.com/"
+                                              f"{GITHUB_REPO}/releases"))
+        except Exception as exc:
+            logger.error(f"打开更新地址失败: {exc}")
 
     def _apply_glass(self, enabled):
         """根据毛玻璃是否启用，切换三区域的背景透明度。
         启用时使用半透明背景让亚克力模糊透出；否则用纯色。
         """
         if enabled:
-            # 半透明深色，透出毛玻璃模糊效果
-            self._top_bar.setStyleSheet("background:rgba(30,30,46,150);")
+            # 半透明暖米色，透出毛玻璃模糊效果
+            self._top_bar.setStyleSheet("background:rgba(246,241,231,150);")
             self._table.setStyleSheet(
-                "QFrame#glassTable { background:rgba(45,45,68,120);"
+                "QFrame#glassTable { background:rgba(255,255,255,120);"
                 " border:none; border-radius:16px; margin:10px; }")
-            self._bottom.setStyleSheet("background:rgba(24,24,37,150);")
+            self._bottom.setStyleSheet("background:rgba(239,233,220,150);")
         else:
             # 纯色背景（默认）
             self._top_bar.setStyleSheet(f"background:{COLOR_BG};")
             self._table.setStyleSheet(
-                f"QFrame#glassTable {{ background:rgba(45,45,68,0.55);"
+                f"QFrame#glassTable {{ background:rgba(255,255,255,0.55);"
                 f" border:none; border-radius:16px; margin:10px; }}")
             self._bottom.setStyleSheet(f"background:{COLOR_BOTTOM_BG};")
 

@@ -191,7 +191,7 @@ class AvatarWidget(QWidget):
         """清空席位（恢复占位状态）。"""
         self._model = None
         self._avatar_label.setPixmap(
-            _make_circle_pixmap("🤖", AVATAR_SIZE, "#3A3A55"))
+            _make_circle_pixmap("🤖", AVATAR_SIZE, "#DDD4C3"))
         self._name_label.setText(f"{'正' if self._team == 'pro' else '反'}方"
                                  f"{self._slot}号（未分配）")
         self._name_label.setStyleSheet(
@@ -270,9 +270,9 @@ class AvatarWidget(QWidget):
             return
         avatar = self._model.get("avatar")
         if avatar:
-            pixmap = _make_circle_pixmap(avatar, AVATAR_SIZE, "#3A3A55")
+            pixmap = _make_circle_pixmap(avatar, AVATAR_SIZE, "#DDD4C3")
         else:
-            pixmap = _make_circle_pixmap("🤖", AVATAR_SIZE, "#3A3A55")
+            pixmap = _make_circle_pixmap("🤖", AVATAR_SIZE, "#DDD4C3")
         self._avatar_label.setPixmap(pixmap)
         self._name_label.setText(self._model.get("name", "模型"))
         self._name_label.setStyleSheet(

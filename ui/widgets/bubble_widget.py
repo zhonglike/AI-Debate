@@ -11,7 +11,9 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QPainterPath, QFont
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel
 
-from utils.constants import COLOR_PRO, COLOR_CON, COLOR_TEXT, COLOR_TEXT_DIM
+from utils.constants import (
+    COLOR_PRO, COLOR_CON, COLOR_TEXT, COLOR_TEXT_DIM, COLOR_BUTTON_TEXT,
+)
 
 # 箭头大小
 ARROW = 8
@@ -54,19 +56,20 @@ class BubbleWidget(QWidget):
         layout.setContentsMargins(20, 6, 20, 6)
         layout.setSpacing(2)
 
-        # 头部：模型名称（粗体） + 时间戳（灰色小字）
+        # 头部：模型名称（粗体） + 时间戳（浅色小字）
         if model_name:
             header = QLabel(model_name)
             header.setStyleSheet(
-                f"color:{COLOR_TEXT};font-weight:bold;font-size:13px;"
+                f"color:{COLOR_BUTTON_TEXT};font-weight:bold;font-size:13px;"
                 f"background:transparent;")
             header.setAlignment(Qt.AlignLeft if not self._align_right
                                 else Qt.AlignRight)
             layout.addWidget(header)
 
         ts_label = QLabel(timestamp)
-        ts_label.setStyleSheet(f"color:{COLOR_TEXT_DIM};font-size:11px;"
-                               f"background:transparent;")
+        ts_label.setStyleSheet(
+            f"color:rgba(255,255,255,0.85);font-size:11px;"
+            f"background:transparent;")
         ts_label.setAlignment(Qt.AlignLeft if not self._align_right
                               else Qt.AlignRight)
         layout.addWidget(ts_label)
@@ -75,7 +78,7 @@ class BubbleWidget(QWidget):
         body = QLabel(content)
         body.setWordWrap(True)
         body.setStyleSheet(
-            f"color:{COLOR_TEXT};font-size:14px;background:transparent;")
+            f"color:{COLOR_BUTTON_TEXT};font-size:14px;background:transparent;")
         body.setAlignment(Qt.AlignLeft if not self._align_right
                           else Qt.AlignRight)
         layout.addWidget(body)

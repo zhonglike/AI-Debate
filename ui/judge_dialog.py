@@ -106,7 +106,7 @@ class JudgeDialog(QDialog):
             border: none; border-radius: 8px; padding: 10px 20px;
             font-size: 15px; font-weight: bold;
         }}
-        QPushButton:hover {{ background: #8B5CF6; }}
+        QPushButton:hover {{ background: #BC8769; }}
         QPushButton:disabled {{ background: {COLOR_DIVIDER}; }}
         QFrame#divider {{ background: {COLOR_DIVIDER}; }}
         QLabel#round {{ color: {COLOR_TEXT_DIM}; font-size: 12px; }}

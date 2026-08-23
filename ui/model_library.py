@@ -173,7 +173,7 @@ class DownloadCenterDialog(QDialog):
             gridline-color: {COLOR_DIVIDER}; font-size: 13px;
         }}
         QHeaderView::section {{
-            background: #3A3A55; color: {COLOR_TEXT};
+            background: #DDD4C3; color: {COLOR_TEXT};
             border: none; padding: 6px; font-size: 13px;
         }}
         QProgressBar {{
@@ -187,7 +187,7 @@ class DownloadCenterDialog(QDialog):
             border: none; border-radius: 8px; padding: 8px 18px;
             font-size: 14px;
         }}
-        QPushButton:hover {{ background: #8B5CF6; }}
+        QPushButton:hover {{ background: #BC8769; }}
         QPushButton#secondary {{
             background: {COLOR_INPUT_BG}; border: 1px solid {COLOR_DIVIDER};
         }}

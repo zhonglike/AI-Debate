@@ -1,15 +1,17 @@
 # AI辩论台 (AI Debate Platform)
 
-一个完全本地、离线的多模型图形化辩论程序。加载多个本地大语言模型（GGUF 格式），
-将它们分配到**正方**（攻方）和**反方**（守方）阵营，围绕任意话题展开多轮辩论，
-最后由你亲自评判哪一方表现更优。
+让多个大语言模型围绕任意话题自动正反方辩论，你来当裁判。支持两种运行方式：
 
-> 所有模型均在本地运行，**不调用任何远程 API**，完全离线可用，可自由开源分享。
+- **🖥️ 桌面版（本地离线）**：加载本地 GGUF 模型，完全离线，不调用远程 API。
+- **📱 移动版（云端联网）**：手机浏览器可直接使用，通过云端 OpenAI 兼容 API 联网推理，功能一致。
+
+> 桌面版所有模型均在本地运行，不调用任何远程 API；移动版需联网调用你自配的云端 API。
 
 <!-- 徽章使用真实仓库地址 zhonglike/AI-Debate -->
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](#)
 [![License](https://img.shields.io/badge/License-MIT-green)](#)
 [![Platform](https://img.shields.io/badge/Platform-Windows-blue)](#)
+[![Version](https://img.shields.io/badge/Version-2.7-orange)](#)
 [![Release](https://img.shields.io/badge/Release-v1.0.1-orange)](https://github.com/zhonglike/AI-Debate/releases)
 
 ---
@@ -18,9 +20,14 @@
 
 - **Windows 单文件版**：在 [Releases 页面](https://github.com/zhonglike/AI-Debate/releases) 下载
   `AIDebate-Platform-windows-x64.exe`，双击即可运行，无需安装 Python。
-- 推送到 GitHub 并打 `v1.0.1` 标签后，[GitHub Actions](.github/workflows/build-release.yml)
+- 推送到 GitHub 并打版本标签后，[GitHub Actions](.github/workflows/build-release.yml)
   会自动在 Windows 上构建并发布 exe。
+- **📱 移动版**：见 [mobile/](mobile/) 目录，`index.html` 单文件即可在手机浏览器使用（需自配云端 API）。
 - 想要从源码运行？见下方「运行」章节。
+
+## 🔄 检查更新
+
+桌面版启动后会自动检查 GitHub 是否有新版本，若有新版会提示你下载更新。
 
 ---
 
