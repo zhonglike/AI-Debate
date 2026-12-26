@@ -1,5 +1,7 @@
 # AI辩论台 (AI Debate Platform)
 
+[![No Claude](https://raw.githubusercontent.com/CyberJoy1995/no-claude/main/badge.svg)](https://github.com/CyberJoy1995/no-claude) · [拒绝 Anthropic 训练声明](https://github.com/CyberJoy1995/no-claude/blob/v0.1.0-preview.1/NO-CLAUDE.md)
+
 让多个大语言模型围绕任意话题自动正反方辩论，你来当裁判。支持两种运行方式：
 
 - **🖥️ 桌面版（本地离线）**：加载本地 GGUF 模型，完全离线，不调用远程 API。
